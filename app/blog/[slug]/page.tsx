@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { ArrowLeft, Calendar, Clock, User } from "lucide-react"
 import { FadeIn, FadeInStagger } from "@/components/animations/fade-in"
+import BlogAuthor from "@/components/blog-author"
 
 export async function generateStaticParams() {
   const posts = await getAllPostSlugs()
@@ -93,22 +94,9 @@ export default async function BlogPost({ params }) {
             </div>
           </FadeIn>
 
-          <FadeIn>
-            <div className="flex items-center gap-3 pt-2">
-              <Avatar>
-                <AvatarImage src={post.author.node.avatar?.url || "/placeholder.svg"} alt={post.author.node.name} />
-                <AvatarFallback>
-                  <User className="h-4 w-4" />
-                </AvatarFallback>
-              </Avatar>
-              <div>
-                <div className="font-medium">{post.author.node.name}</div>
-                <div className="text-sm text-gray-500 dark:text-gray-400">
-                  {post.author.node.description || "Marine Engineer"}
-                </div>
-              </div>
-            </div>
-          </FadeIn>
+        
+            <BlogAuthor author={post.author}/>
+        
         </FadeInStagger>
 
         {post.featuredImage?.node.sourceUrl && (

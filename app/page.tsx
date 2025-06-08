@@ -1,7 +1,7 @@
 import Link from "next/link"
 import Image from "next/image"
 import { formatDate } from "@/lib/utils"
-import { getAllPostsForHome } from "@/lib/api"
+import { getAllPostsForHome, getUserData } from "@/lib/api"
 import { Button } from "@/components/ui/button"
 import { Anchor, Ship, ArrowRight } from "lucide-react"
 import { FadeIn, FadeInStagger } from "@/components/animations/fade-in"
@@ -12,6 +12,8 @@ export default async function Home() {
   const allPosts = await getAllPostsForHome()
   const featuredPosts = allPosts.slice(0, 3)
   const recentPosts = allPosts.slice(3, 9)
+  const userData = await getUserData()
+  console.log("User Data:", userData)
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -26,13 +28,13 @@ export default async function Home() {
                   <span className="mr-1 h-2 w-2 animate-pulse rounded-full bg-sky-500"></span> Expert Marine Engineering
                 </div>
                 <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl">
-                  <span className="block">Expert Insights on</span>
+             
                   <span className="bg-gradient-to-r from-sky-600 to-teal-500 bg-clip-text text-transparent dark:from-sky-400 dark:to-teal-300">
-                    Ship Engines
+                    {userData.headlin}
                   </span>
                 </h1>
                 <p className="max-w-[600px] text-gray-500 dark:text-gray-400 md:text-xl">
-                  Technical knowledge and industry updates from professional marine engineers.
+                  {userData.subHeadline}
                 </p>
               </div>
               <div className="flex flex-col gap-2 min-[400px]:flex-row">
