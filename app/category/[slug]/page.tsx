@@ -1,7 +1,7 @@
 import Link from "next/link"
 import Image from "next/image"
 import { formatDate } from "@/lib/utils"
-import { getPostsSimplePagination } from "@/lib/api"
+import { getPostsSimplePagination, getUserData } from "@/lib/api"
 import { Button } from "@/components/ui/button"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { FadeIn, FadeInStagger } from "@/components/animations/fade-in"
@@ -24,8 +24,8 @@ console.log(searchParams)
 const filteredArticles = posts.filter(article =>
   article.categories.edges.some(cat => cat.node.slug === slug)
 );
+const userData = await getUserData()
 
-console.log("Fetched posts:", filteredArticles)
   // Calculate total pages based on available data
   const totalPages = Math.ceil(total / postsPerPage)
   const hasNextPage = hasMore || page < totalPages
@@ -52,7 +52,7 @@ console.log("Fetched posts:", filteredArticles)
                 >
                   <div className="aspect-video w-full overflow-hidden">
                     <Image
-                      src={post.featuredImage?.node.sourceUrl || "/placeholder.svg?height=300&width=500"}
+                      src={post.featuredImage?.node.sourceUrl || userData.contentPlaceholderImage.node.sourceUrl}
                       alt={post.featuredImage?.node.altText || post.title}
                       width={500}
                       height={300}

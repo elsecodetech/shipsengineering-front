@@ -2,7 +2,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { formatDate } from "@/lib/utils"
-import { getPostBySlug, getAllPostSlugs } from "@/lib/api"
+import { getPostBySlug, getAllPostSlugs, getUserData } from "@/lib/api"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { ArrowLeft, Calendar, Clock, User } from "lucide-react"
@@ -40,6 +40,7 @@ export async function generateMetadata({ params }) {
 
 export default async function BlogPost({ params }) {
   const post = await getPostBySlug(params.slug)
+  const userData = await getUserData()
 
   if (!post) {
     notFound()
@@ -103,7 +104,7 @@ export default async function BlogPost({ params }) {
           <FadeIn className="mb-10">
             <div className="overflow-hidden rounded-xl">
               <Image
-                src={post.featuredImage.node.sourceUrl || "/placeholder.svg"}
+                src={post.featuredImage.node.sourceUrl || userData.contentPlaceholderImage.node.sourceUrl}
                 alt={post.featuredImage.node.altText || post.title}
                 width={1200}
                 height={630}

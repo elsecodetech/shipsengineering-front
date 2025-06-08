@@ -1,7 +1,7 @@
 import Link from "next/link"
 import Image from "next/image"
 import { formatDate } from "@/lib/utils"
-import { getPostsSimplePagination } from "@/lib/api"
+import { getPostsSimplePagination, getUserData } from "@/lib/api"
 import { Button } from "@/components/ui/button"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { FadeIn, FadeInStagger } from "@/components/animations/fade-in"
@@ -18,6 +18,7 @@ export default async function BlogPage({ searchParams }) {
 console.log(searchParams)
 
   const { posts, total, hasMore } = await getPostsSimplePagination(page, postsPerPage)
+  const userData = await getUserData()
   console.log("Fetched posts:", posts[0])
 
   // Calculate total pages based on available data
@@ -45,7 +46,7 @@ console.log(searchParams)
                 >
                   <div className="aspect-video w-full overflow-hidden">
                     <Image
-                      src={post.featuredImage?.node.sourceUrl || "/placeholder.svg?height=300&width=500"}
+                      src={post.featuredImage?.node.sourceUrl || userData.contentPlaceholderImage.node.sourceUrl}
                       alt={post.featuredImage?.node.altText || post.title}
                       width={500}
                       height={300}

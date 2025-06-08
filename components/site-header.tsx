@@ -19,7 +19,7 @@ export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false)
   const [menuItems, setMenuItems] = useState<any[]>([])
   const [siteSettings, setSiteSettings] = useState<{ logo?: { sourceUrl: string; altText: string } } | null>(null)
-
+const [activeRoute, setActiveRoute] = useState<string | null>(null)
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 10)
@@ -55,20 +55,6 @@ export function SiteHeader() {
 
   
 
-  const routes = [
-
-    {
-      href: "/blog",
-      label: "Blog",
-      active: pathname === "/blog" || pathname.startsWith("/blog/"),
-    },
-
-    {
-      href: "/contact",
-      label: "Contact",
-      active: pathname === "/contact",
-    },
-  ]
 
   return (
     <motion.header
@@ -108,11 +94,14 @@ export function SiteHeader() {
                 key={route.href}
                 href={route.uri}
                 className={`relative text-sm font-medium transition-colors hover:text-foreground/80 ${
-                  route.active ? "text-foreground" : "text-foreground/60"
+                  activeRoute === route.label ? "text-foreground" : "text-foreground/60"
                 }`}
               >
-                {route.label}
-                {route.active && (
+                <div onClick={() => setActiveRoute(route.label)}>
+                  {route.label}
+                </div>
+           
+                {activeRoute === route.label && pathname!== "/" && (
                   <motion.span
                     layoutId="activeNav"
                     className="absolute -bottom-[21px] left-0 h-[2px] w-full bg-sky-600 dark:bg-sky-400"
@@ -123,11 +112,14 @@ export function SiteHeader() {
                 key={route.href}
                 href={`/wp-page${route.connectedObject.uri}`}
                 className={`relative text-sm font-medium transition-colors hover:text-foreground/80 ${
-                  route.active ? "text-foreground" : "text-foreground/60"
+                  activeRoute === route.label ? "text-foreground" : "text-foreground/60"
                 }`}
               >
-                {route.label}
-                {route.active && (
+                <div onClick={() => setActiveRoute(route.label)}>
+ {route.label}
+                </div>
+               
+                {activeRoute === route.label && pathname!== "/" && (
                   <motion.span
                     layoutId="activeNav"
                     className="absolute -bottom-[21px] left-0 h-[2px] w-full bg-sky-600 dark:bg-sky-400"
@@ -138,11 +130,15 @@ export function SiteHeader() {
                 key={route.href}
                 href={`/category/${route.connectedObject.slug}`}
                 className={`relative text-sm font-medium transition-colors hover:text-foreground/80 ${
-                  route.active ? "text-foreground" : "text-foreground/60"
+                  activeRoute === route.label ? "text-foreground" : "text-foreground/60"
                 }`}
+               
               >
-                {route.label}
-                {route.active && (
+                <div  onClick={() => setActiveRoute(route.label)}>
+      {route.label}
+                </div>
+          
+                {activeRoute === route.label && pathname!== "/" && (
                   <motion.span
                     layoutId="activeNav"
                     className="absolute -bottom-[21px] left-0 h-[2px] w-full bg-sky-600 dark:bg-sky-400"

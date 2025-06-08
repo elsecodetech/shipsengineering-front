@@ -1,10 +1,12 @@
 import Link from "next/link"
 import { Ship, Github, Twitter, Linkedin, Mail } from "lucide-react"
 import { FadeIn, FadeInStagger } from "@/components/animations/fade-in"
-import { getAllCategories } from "@/lib/api"
+import { getAllCategories,getMenuItems } from "@/lib/api"
 
 export async function SiteFooter() {
   const categories = await getAllCategories()
+          const menuItems = await getMenuItems()
+  
 
   return (
     <footer className="border-t bg-background">
@@ -52,38 +54,42 @@ export async function SiteFooter() {
           <FadeIn>
             <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider">Navigation</h3>
             <ul className="space-y-2">
-              <li>
-                <Link
-                  href="/"
-                  className="text-sm text-gray-500 transition-colors hover:text-sky-600 dark:text-gray-400 dark:hover:text-sky-400"
-                >
-                  Home
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/blog"
-                  className="text-sm text-gray-500 transition-colors hover:text-sky-600 dark:text-gray-400 dark:hover:text-sky-400"
-                >
-                  Blog
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/about"
-                  className="text-sm text-gray-500 transition-colors hover:text-sky-600 dark:text-gray-400 dark:hover:text-sky-400"
-                >
-                  About
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/contact"
-                  className="text-sm text-gray-500 transition-colors hover:text-sky-600 dark:text-gray-400 dark:hover:text-sky-400"
-                >
-                  Contact
-                </Link>
-              </li>
+                 {menuItems.map((route) => (
+                    <div>
+                      {!route.connectedObject ?
+                        <Link
+                key={route.href}
+                href={route.uri}
+                className={`relative text-sm font-medium transition-colors hover:text-foreground/80 ${
+                  route.active ? "text-foreground" : "text-foreground/60"
+                }`}
+              >
+                {route.label}
+             
+              </Link> : route.connectedObject.isPostsPage === false ? (<Link
+                key={route.href}
+                href={`/wp-page${route.connectedObject.uri}`}
+                className={`relative text-sm font-medium transition-colors hover:text-foreground/80 ${
+                  route.active ? "text-foreground" : "text-foreground/60"
+                }`}
+              >
+                {route.label}
+              
+              </Link>) : route.connectedObject.categoryId ? (<Link
+                key={route.href}
+                href={`/category/${route.connectedObject.slug}`}
+                className={`relative text-sm font-medium transition-colors hover:text-foreground/80 ${
+                  route.active ? "text-foreground" : "text-foreground/60"
+                }`}
+              >
+                {route.label}
+         
+              </Link>) : null
+                      }
+ 
+                    </div>
+           
+            ))}
             </ul>
           </FadeIn>
           <FadeIn>
@@ -145,7 +151,7 @@ export async function SiteFooter() {
             <ul className="space-y-2">
               <li>
                 <Link
-                  href="/privacy"
+                  href="/wp-page/privacy"
                   className="text-sm text-gray-500 transition-colors hover:text-sky-600 dark:text-gray-400 dark:hover:text-sky-400"
                 >
                   Privacy Policy
@@ -153,7 +159,7 @@ export async function SiteFooter() {
               </li>
               <li>
                 <Link
-                  href="/terms"
+                  href="/wp-page/terms"
                   className="text-sm text-gray-500 transition-colors hover:text-sky-600 dark:text-gray-400 dark:hover:text-sky-400"
                 >
                   Terms of Service
@@ -161,7 +167,7 @@ export async function SiteFooter() {
               </li>
               <li>
                 <Link
-                  href="/cookies"
+                  href="/wp-page/cookies"
                   className="text-sm text-gray-500 transition-colors hover:text-sky-600 dark:text-gray-400 dark:hover:text-sky-400"
                 >
                   Cookie Policy

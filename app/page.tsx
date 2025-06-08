@@ -45,7 +45,7 @@ export default async function Home() {
                   </Link>
                 </Button>
                 <Button variant="outline" size="lg" asChild className="rounded-full">
-                  <Link href="/about">About ShipsEngine</Link>
+                  <Link href="/wp-page/about">About ShipsEngine</Link>
                 </Button>
               </div>
             </FadeIn>
@@ -78,7 +78,7 @@ export default async function Home() {
                 >
                   <div className="aspect-video w-full overflow-hidden">
                     <Image
-                      src={post.featuredImage?.node.sourceUrl || "/placeholder.svg?height=300&width=500"}
+                      src={post.featuredImage?.node.sourceUrl || userData.contentPlaceholderImage.node.sourceUrl}
                       alt={post.featuredImage?.node.altText || post.title}
                       width={500}
                       height={300}
