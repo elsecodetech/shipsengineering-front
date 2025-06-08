@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { FadeIn, FadeInStagger } from "@/components/animations/fade-in"
 
+
 export const metadata = {
   title: "Blog | ShipsEngine",
   description: "Expert insights and technical knowledge about ship engines from professional marine engineers.",
@@ -14,8 +15,10 @@ export const metadata = {
 export default async function BlogPage({ searchParams }) {
   const page = Number(searchParams?.page) || 1
   const postsPerPage = 9
+console.log(searchParams)
 
   const { posts, total, hasMore } = await getPostsSimplePagination(page, postsPerPage)
+  console.log("Fetched posts:", posts[0])
 
   // Calculate total pages based on available data
   const totalPages = Math.ceil(total / postsPerPage)
@@ -33,7 +36,7 @@ export default async function BlogPage({ searchParams }) {
 
       {posts.length > 0 ? (
         <>
-          <FadeInStagger className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3" faster>
+          <FadeInStagger key={page} className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3" faster>
             {posts.map((post) => (
               <FadeIn key={post.slug} className="h-full">
                 <Link

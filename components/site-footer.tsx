@@ -93,7 +93,7 @@ export async function SiteFooter() {
                 categories.slice(0, 6).map((category) => (
                   <li key={category.id}>
                     <Link
-                      href={`/blog?category=${category.slug}`}
+                      href={`/category/${category.slug}`}
                       className="text-sm text-gray-500 transition-colors hover:text-sky-600 dark:text-gray-400 dark:hover:text-sky-400"
                     >
                       {category.name}

@@ -11,12 +11,13 @@ import { Menu, Ship, X } from "lucide-react"
 import { motion } from "framer-motion"
 import { WordPressStatusIndicator } from "@/components/wordpress-status-indicator"
 import SearchBar from './search-bar'
-import { getSiteSettings } from "@/lib/api"
+import { getMenuItems, getSiteSettings } from "@/lib/api"
 
 export function SiteHeader() {
   const pathname = usePathname()
   const [isOpen, setIsOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const [menuItems, setMenuItems] = useState<any[]>([])
   const [siteSettings, setSiteSettings] = useState<{ logo?: { sourceUrl: string; altText: string } } | null>(null)
 
   useEffect(() => {
@@ -38,24 +39,30 @@ export function SiteHeader() {
       }
     }
     loadSiteSettings()
+
+    async function loadMenuItems() {
+      try {
+        const menuItems = await getMenuItems()
+        setMenuItems( menuItems)
+        console.log('Menu items loaded:', menuItems)
+      } catch (error) {
+        console.error('Failed to load menu items:', error)
+      }
+    }
+    loadMenuItems()
   }, [])
 
+
+  
+
   const routes = [
-    {
-      href: "/",
-      label: "Home",
-      active: pathname === "/",
-    },
+
     {
       href: "/blog",
       label: "Blog",
       active: pathname === "/blog" || pathname.startsWith("/blog/"),
     },
-    {
-      href: "/about",
-      label: "About",
-      active: pathname === "/about",
-    },
+
     {
       href: "/contact",
       label: "Contact",
@@ -94,10 +101,12 @@ export function SiteHeader() {
         </div>
         <div className="flex items-center gap-6">
           <nav className="hidden gap-6 md:flex">
-            {routes.map((route) => (
-              <Link
+                  {menuItems.map((route) => (
+                    <div>
+                      {!route.connectedObject ?
+                        <Link
                 key={route.href}
-                href={route.href}
+                href={route.uri}
                 className={`relative text-sm font-medium transition-colors hover:text-foreground/80 ${
                   route.active ? "text-foreground" : "text-foreground/60"
                 }`}
@@ -110,8 +119,43 @@ export function SiteHeader() {
                     transition={{ type: "spring", stiffness: 380, damping: 30 }}
                   />
                 )}
-              </Link>
+              </Link> : route.connectedObject.isPostsPage === false ? (<Link
+                key={route.href}
+                href={`/wp-page${route.connectedObject.uri}`}
+                className={`relative text-sm font-medium transition-colors hover:text-foreground/80 ${
+                  route.active ? "text-foreground" : "text-foreground/60"
+                }`}
+              >
+                {route.label}
+                {route.active && (
+                  <motion.span
+                    layoutId="activeNav"
+                    className="absolute -bottom-[21px] left-0 h-[2px] w-full bg-sky-600 dark:bg-sky-400"
+                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                  />
+                )}
+              </Link>) : route.connectedObject.categoryId ? (<Link
+                key={route.href}
+                href={`/category/${route.connectedObject.slug}`}
+                className={`relative text-sm font-medium transition-colors hover:text-foreground/80 ${
+                  route.active ? "text-foreground" : "text-foreground/60"
+                }`}
+              >
+                {route.label}
+                {route.active && (
+                  <motion.span
+                    layoutId="activeNav"
+                    className="absolute -bottom-[21px] left-0 h-[2px] w-full bg-sky-600 dark:bg-sky-400"
+                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                  />
+                )}
+              </Link>) : null
+                      }
+ 
+                    </div>
+           
             ))}
+
           </nav>
           <div className="flex items-center gap-2">
             <ThemeToggle />
@@ -137,26 +181,66 @@ export function SiteHeader() {
                     )}
                     <span className="text-xl font-bold">ShipsEngine</span>
                   </Link>
-                  <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)} className="rounded-full">
-                    <X className="h-5 w-5" />
-                  </Button>
+               
                 </div>
                 <div className="my-4">
                   <SearchBar />
                 </div>
                 <nav className="mt-8 flex flex-col gap-4">
-                  {routes.map((route) => (
-                    <Link
-                      key={route.href}
-                      href={route.href}
-                      className={`text-lg font-medium transition-colors hover:text-foreground/80 ${
-                        route.active ? "text-foreground" : "text-foreground/60"
-                      }`}
-                      onClick={() => setIsOpen(false)}
-                    >
-                      {route.label}
-                    </Link>
-                  ))}
+                  {menuItems.map((route) => (
+                    <div>
+                      {!route.connectedObject ?
+                        <Link
+                key={route.href}
+                href={route.uri}
+                className={`relative text-sm font-medium transition-colors hover:text-foreground/80 ${
+                  route.active ? "text-foreground" : "text-foreground/60"
+                }`}
+              >
+                {route.label}
+                {route.active && (
+                  <motion.span
+                    layoutId="activeNav"
+                    className="absolute -bottom-[21px] left-0 h-[2px] w-full bg-sky-600 dark:bg-sky-400"
+                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                  />
+                )}
+              </Link> : route.connectedObject.isPostsPage === false ? (<Link
+                key={route.href}
+                href={`/wp-page${route.connectedObject.uri}`}
+                className={`relative text-sm font-medium transition-colors hover:text-foreground/80 ${
+                  route.active ? "text-foreground" : "text-foreground/60"
+                }`}
+              >
+                {route.label}
+                {route.active && (
+                  <motion.span
+                    layoutId="activeNav"
+                    className="absolute -bottom-[21px] left-0 h-[2px] w-full bg-sky-600 dark:bg-sky-400"
+                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                  />
+                )}
+              </Link>) : route.connectedObject.categoryId ? (<Link
+                key={route.href}
+                href={`/category/${route.connectedObject.slug}`}
+                className={`relative text-sm font-medium transition-colors hover:text-foreground/80 ${
+                  route.active ? "text-foreground" : "text-foreground/60"
+                }`}
+              >
+                {route.label}
+                {route.active && (
+                  <motion.span
+                    layoutId="activeNav"
+                    className="absolute -bottom-[21px] left-0 h-[2px] w-full bg-sky-600 dark:bg-sky-400"
+                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                  />
+                )}
+              </Link>) : null
+                      }
+ 
+                    </div>
+           
+            ))}
                   <div className="mt-4 flex items-center gap-2">
                     <span className="text-sm">Theme:</span>
                     <ThemeToggle />
