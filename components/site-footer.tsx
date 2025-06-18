@@ -176,11 +176,14 @@ export async function SiteFooter() {
             </ul>
           </FadeIn>
         </FadeInStagger>
-        <FadeIn className="mt-12 border-t pt-8">
-          <p className="text-center text-xs text-gray-500 dark:text-gray-400">
+        <div className="mt-6 border-t pt-8 flex justify-between items-center flex-col sm:flex-row">
+          <p className="text-center text-xs text-gray-500 dark:text-gray-300">
             © {new Date().getFullYear()} ShipsEngine. All rights reserved.
           </p>
-        </FadeIn>
+           <p className="text-center text-xs text-gray-500 dark:text-gray-300">
+           Powered By <a href="https://elsecode.tech" target="__blank" className="text-yellow-400 font-bold">Elsecode LLC</a>
+          </p>
+        </div>
       </div>
     </footer>
   )
