@@ -50,6 +50,8 @@ export default async function BlogPost({ params }) {
   const wordCount = post.content.replace(/<[^>]*>/g, "").split(/\s+/).length
   const readTime = Math.max(1, Math.ceil(wordCount / 200))
 
+  const secureContent = post.content.replace(/http:\/\//g, 'https://');
+
   return (
     <article className="container mx-auto px-4 py-16 md:px-6 md:py-24">
       <div className="mx-auto max-w-3xl">
@@ -124,7 +126,7 @@ export default async function BlogPost({ params }) {
         <FadeIn>
           <div
             className="prose prose-lg max-w-none dark:prose-invert prose-headings:font-bold prose-headings:tracking-tight prose-a:text-sky-600 prose-img:rounded-xl dark:prose-a:text-sky-400"
-            dangerouslySetInnerHTML={{ __html: post.content }}
+            dangerouslySetInnerHTML={{ __html: secureContent  }}
           />
         </FadeIn>
       </div>
