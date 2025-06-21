@@ -47,7 +47,7 @@ const userData = await getUserData()
             {filteredArticles.map((post) => (
               <FadeIn key={post.slug} className="h-full">
                 <Link
-                  href={`/blog/${post.slug}`}
+                  href={`/article/${post.slug}`}
                   className="group flex h-full flex-col overflow-hidden rounded-xl border bg-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-gray-800 dark:bg-gray-950"
                 >
                   <div className="aspect-video w-full overflow-hidden">

@@ -45,6 +45,7 @@ export default async function BlogPost({ params }) {
 
   const wordCount = post.content.replace(/<[^>]*>/g, "").split(/\s+/).length
   const readTime = Math.max(1, Math.ceil(wordCount / 200))
+const secureContent = post.content.replace(/http:\/\//g, 'https://');
 
   return (
     <div className="min-h-screen bg-gray-900">
@@ -69,7 +70,7 @@ export default async function BlogPost({ params }) {
                 asChild
                 className="mb-8 text-white/80 hover:text-white hover:bg-white/10 rounded-full"
               >
-                <Link href="/blog" className="flex items-center gap-2">
+                <Link href="/article" className="flex items-center gap-2">
                   <ArrowLeft className="h-4 w-4" />
                   Back to all articles
                 </Link>
@@ -162,7 +163,7 @@ export default async function BlogPost({ params }) {
                     prose-pre:bg-gray-900 prose-pre:border prose-pre:border-gray-700 prose-pre:rounded-xl
                     prose-blockquote:border-l-purple-500 prose-blockquote:bg-gray-700/50 prose-blockquote:rounded-r-lg prose-blockquote:py-2
                     prose-ul:text-gray-300 prose-ol:text-gray-300 prose-li:text-gray-300"
-                  dangerouslySetInnerHTML={{ __html: post.content }}
+                  dangerouslySetInnerHTML={{ __html: secureContent }}
                 />
               </div>
             </FadeIn>

@@ -146,7 +146,7 @@ export default function BlogPage({ searchParams }) {
                 {featuredPosts.map((post, index) => (
                   <FadeIn key={`${post.slug}-${featuredPage}`}>
                     <Link
-                      href={`/blog/${post.slug}`}
+                      href={`/article/${post.slug}`}
                       className={`group block relative overflow-hidden rounded-2xl ${gradients[index % gradients.length]} p-6 h-64 transition-all duration-300 hover:scale-105 hover:shadow-2xl`}
                     >
                       <div className="relative z-10 h-full flex flex-col justify-between text-white">
@@ -236,7 +236,7 @@ export default function BlogPage({ searchParams }) {
               {icymiPosts.map((post, index) => (
                 <FadeIn key={post.slug}>
                   <Link
-                    href={`/blog/${post.slug}`}
+                    href={`/article/${post.slug}`}
                     className={`group block relative overflow-hidden rounded-2xl ${gradients[(index + 6) % gradients.length]} p-6 h-64 transition-all duration-300 hover:scale-105 hover:shadow-2xl`}
                   >
                     <div className="relative z-10 h-full flex flex-col justify-between text-white">

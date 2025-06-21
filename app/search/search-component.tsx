@@ -67,7 +67,7 @@ export default function SearchComponent() {
                                             dangerouslySetInnerHTML={{ __html: post.excerpt }}
                                         />
                                         <a 
-                                            href={`/blog/${post.slug}`}
+                                            href={`/article/${post.slug}`}
                                             className="mt-4 inline-block text-primary hover:underline"
                                         >
                                             Read more →

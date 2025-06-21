@@ -104,7 +104,7 @@ export default function SearchBar() {
                             {results.map((result) => (
                                 <Link
                                     key={result.id}
-                                    href={`/blog/${result.slug}`}
+                                    href={`/article/${result.slug}`}
                                     onClick={() => setShowResults(false)}
                                     className="flex flex-col gap-1 px-4 py-2 hover:bg-muted/50 transition-colors"
                                 >
