@@ -1,135 +1,321 @@
+"use client"
+
 import Link from "next/link"
 import Image from "next/image"
 import { formatDate } from "@/lib/utils"
 import { getPostsSimplePagination, getUserData } from "@/lib/api"
 import { Button } from "@/components/ui/button"
-import { ChevronLeft, ChevronRight } from "lucide-react"
+import { ChevronLeft, ChevronRight, MessageCircle, Calendar } from "lucide-react"
 import { FadeIn, FadeInStagger } from "@/components/animations/fade-in"
+import { LoadingSkeleton, FullPageLoading } from "@/components/loading-skeleton"
+import { useState, useEffect } from "react"
 
+const gradients = [
+  "gradient-blue",
+  "gradient-orange",
+  "gradient-purple",
+  "gradient-pink",
+  "gradient-yellow",
+  "gradient-teal",
+  "gradient-red",
+  "gradient-green",
+]
 
-export const metadata = {
-  title: "Blog | ShipsEngine",
-  description: "Expert insights and technical knowledge about ship engines from professional marine engineers.",
-}
+export default function BlogPage({ searchParams }) {
+  const [featuredPosts, setFeaturedPosts] = useState([])
+  const [icymiPosts, setIcymiPosts] = useState([])
+  const [userData, setUserData] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [featuredLoading, setFeaturedLoading] = useState(false)
+  const [featuredPage, setFeaturedPage] = useState(1)
+  const [totalFeaturedPosts, setTotalFeaturedPosts] = useState(0)
 
-export default async function BlogPage({ searchParams }) {
   const page = Number(searchParams?.page) || 1
-  const postsPerPage = 9
-console.log(searchParams)
+  const featuredPostsPerPage = 6
+  const icymiPostsPerPage = 8
 
-  const { posts, total, hasMore } = await getPostsSimplePagination(page, postsPerPage)
-  const userData = await getUserData()
-  console.log("Fetched posts:", posts[0])
+  // Load initial data and ICYMI posts
+  useEffect(() => {
+    async function loadInitialData() {
+      setLoading(true)
+      try {
+        const [userDataResult, icymiData] = await Promise.all([
+          getUserData(),
+          getPostsSimplePagination(1, icymiPostsPerPage), // Load ICYMI posts
+        ])
+        setUserData(userDataResult)
+        setIcymiPosts(icymiData.posts || [])
+      } catch (error) {
+        console.error("Failed to load initial data:", error)
+      } finally {
+        setLoading(false)
+      }
+    }
+    loadInitialData()
+  }, [])
 
-  // Calculate total pages based on available data
-  const totalPages = Math.ceil(total / postsPerPage)
-  const hasNextPage = hasMore || page < totalPages
-  const hasPreviousPage = page > 1
+  // Load featured posts for current page
+  useEffect(() => {
+    async function loadFeaturedPosts() {
+      setFeaturedLoading(true)
+      try {
+        // Fetch a large number of posts to get total count
+        const allPostsData = await getPostsSimplePagination(1, 100)
+        const totalPosts = allPostsData.total || allPostsData.posts.length
+        setTotalFeaturedPosts(totalPosts)
+
+        // Now fetch the specific page of featured posts
+        const featuredData = await getPostsSimplePagination(featuredPage, featuredPostsPerPage)
+        setFeaturedPosts(featuredData.posts || [])
+      } catch (error) {
+        console.error("Failed to load featured posts:", error)
+        setFeaturedPosts([])
+      } finally {
+        setFeaturedLoading(false)
+      }
+    }
+    loadFeaturedPosts()
+  }, [featuredPage])
+
+  const totalFeaturedPages = Math.ceil(totalFeaturedPosts / featuredPostsPerPage)
+
+  const handleFeaturedNext = () => {
+    if (featuredPage < totalFeaturedPages) {
+      setFeaturedPage((prev) => prev + 1)
+    }
+  }
+
+  const handleFeaturedPrev = () => {
+    if (featuredPage > 1) {
+      setFeaturedPage((prev) => prev - 1)
+    }
+  }
+
+  if (loading) {
+    return <FullPageLoading />
+  }
 
   return (
-    <div className="container mx-auto px-4 py-16 md:px-6 md:py-24">
-      <FadeIn className="mb-12 text-center">
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl">ShipsEngine Blog</h1>
-        <p className="mt-4 text-lg text-gray-500 dark:text-gray-400">
-          Expert insights and technical knowledge about ship engines
-        </p>
-      </FadeIn>
+    <div className="min-h-screen bg-gray-900">
+      {/* THIS, JUST IN Section */}
+      <section className="py-12">
+        <div className="container px-4 md:px-6">
+          <FadeIn className="mb-8">
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-3">
+                <div className="w-2 h-8 bg-gradient-to-b from-purple-500 to-pink-500 rounded-full"></div>
+                <h1 className="text-3xl font-bold text-white tracking-wider">THIS, JUST IN</h1>
+                <div className="text-sm text-gray-400 uppercase tracking-wider">HOT OFF THE DOCKS (WELL, KINDA)</div>
+              </div>
 
-      {posts.length > 0 ? (
-        <>
-          <FadeInStagger key={page} className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3" faster>
-            {posts.map((post) => (
-              <FadeIn key={post.slug} className="h-full">
-                <Link
-                  href={`/blog/${post.slug}`}
-                  className="group flex h-full flex-col overflow-hidden rounded-xl border bg-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-gray-800 dark:bg-gray-950"
-                >
-                  <div className="aspect-video w-full overflow-hidden">
-                    <Image
-                      src={post.featuredImage?.node.sourceUrl || userData.contentPlaceholderImage.node.sourceUrl}
-                      alt={post.featuredImage?.node.altText || post.title}
-                      width={500}
-                      height={300}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                  </div>
-                  <div className="flex flex-1 flex-col p-6">
-                    <div className="mb-2 text-sm text-gray-500 dark:text-gray-400">
-                      {formatDate(post.date)} • {post.author.node.name}
-                    </div>
-                    <h2 className="mb-2 text-xl font-bold transition-colors duration-300 group-hover:text-sky-600 dark:group-hover:text-sky-400">
-                      {post.title}
-                    </h2>
-                    <div
-                      className="mb-4 flex-1 text-gray-500 dark:text-gray-400 line-clamp-3"
-                      dangerouslySetInnerHTML={{ __html: post.excerpt }}
-                    />
-                    <div className="mt-auto flex flex-wrap items-center gap-2">
-                      {post.categories.edges.map(({ node }) => (
-                        <span
-                          key={node.id}
-                          className="inline-flex items-center rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-medium text-sky-800 dark:bg-sky-900/30 dark:text-sky-300"
-                        >
-                          {node.name}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </Link>
-              </FadeIn>
-            ))}
-          </FadeInStagger>
-
-          {/* Pagination */}
-          {(hasNextPage || hasPreviousPage) && (
-            <FadeIn className="mt-16 flex items-center justify-center gap-2">
-              <Button
-                variant="outline"
-                size="icon"
-                disabled={!hasPreviousPage}
-                asChild={hasPreviousPage}
-                className="h-10 w-10 rounded-full"
-              >
-                {hasPreviousPage ? (
-                  <Link href={`/blog?page=${page - 1}`}>
+              {/* Featured Section Pagination */}
+              {totalFeaturedPages > 1 && (
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={featuredPage <= 1 || featuredLoading}
+                    onClick={handleFeaturedPrev}
+                    className="border-gray-600 text-gray-400 hover:bg-gray-800 rounded-full disabled:opacity-50"
+                  >
                     <ChevronLeft className="h-4 w-4" />
-                  </Link>
-                ) : (
-                  <ChevronLeft className="h-4 w-4" />
-                )}
-              </Button>
-
-              <span className="text-sm">
-                Page {page} {totalPages > 0 && `of ${totalPages}`}
-              </span>
-
-              <Button
-                variant="outline"
-                size="icon"
-                disabled={!hasNextPage}
-                asChild={hasNextPage}
-                className="h-10 w-10 rounded-full"
-              >
-                {hasNextPage ? (
-                  <Link href={`/blog?page=${page + 1}`}>
+                  </Button>
+                  <span className="text-gray-400 text-sm min-w-[60px] text-center">
+                    {featuredLoading ? "..." : `${featuredPage} / ${totalFeaturedPages}`}
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={featuredPage >= totalFeaturedPages || featuredLoading}
+                    onClick={handleFeaturedNext}
+                    className="border-gray-600 text-gray-400 hover:bg-gray-800 rounded-full disabled:opacity-50"
+                  >
                     <ChevronRight className="h-4 w-4" />
-                  </Link>
-                ) : (
-                  <ChevronRight className="h-4 w-4" />
-                )}
-              </Button>
-            </FadeIn>
+                  </Button>
+                </div>
+              )}
+            </div>
+          </FadeIn>
+
+          {/* Featured Posts Grid */}
+          {featuredLoading ? (
+            <LoadingSkeleton count={6} className="mb-16" />
+          ) : (
+            featuredPosts.length > 0 && (
+              <FadeInStagger key={featuredPage} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 mb-16" faster>
+                {featuredPosts.map((post, index) => (
+                  <FadeIn key={`${post.slug}-${featuredPage}`}>
+                    <Link
+                      href={`/blog/${post.slug}`}
+                      className={`group block relative overflow-hidden rounded-2xl ${gradients[index % gradients.length]} p-6 h-64 transition-all duration-300 hover:scale-105 hover:shadow-2xl`}
+                    >
+                      <div className="relative z-10 h-full flex flex-col justify-between text-white">
+                        <div>
+                          <h2 className="text-lg font-bold mb-3 line-clamp-3 group-hover:text-white/90 transition-colors">
+                            {post.title}
+                          </h2>
+                          <div
+                            className="text-sm opacity-90 line-clamp-2"
+                            dangerouslySetInnerHTML={{ __html: post.excerpt }}
+                          />
+                        </div>
+
+                        <div className="flex items-center justify-between text-xs opacity-80">
+                          <div className="flex items-center gap-3">
+                            <span className="flex items-center gap-1">
+                              <Calendar className="h-3 w-3" />
+                              {formatDate(post.date)}
+                            </span>
+                            <span className="flex items-center gap-1">
+                              <MessageCircle className="h-3 w-3" />
+                              {Math.floor(Math.random() * 50)} COMMENTS
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Categories */}
+                        <div className="flex flex-wrap gap-1 mt-2">
+                          {post.categories.edges.slice(0, 2).map(({ node }) => (
+                            <span key={node.id} className="text-xs bg-white/20 px-2 py-1 rounded-full">
+                              {node.name}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Decorative image */}
+                      <div className="absolute top-4 right-4 w-12 h-12 opacity-20">
+                        <Image
+                          src={
+                            post.featuredImage?.node.sourceUrl ||
+                            userData?.contentPlaceholderImage?.node?.sourceUrl ||
+                            "/placeholder.svg?height=48&width=48" ||
+                            "/placeholder.svg" ||
+                            "/placeholder.svg"
+                          }
+                          alt=""
+                          width={48}
+                          height={48}
+                          className="w-full h-full object-cover rounded-lg"
+                        />
+                      </div>
+                    </Link>
+                  </FadeIn>
+                ))}
+              </FadeInStagger>
+            )
           )}
-        </>
-      ) : (
-        <FadeIn className="text-center">
-          <p className="text-lg text-gray-500 dark:text-gray-400">
-            No blog posts found. Please check your WordPress connection or add some content.
-          </p>
-          <Button asChild className="mt-4">
-            <Link href="/debug">Test WordPress Connection</Link>
-          </Button>
-        </FadeIn>
+
+          {/* Show total posts info */}
+          {totalFeaturedPosts > 0 && !featuredLoading && (
+            <div className="text-center mb-8">
+              <p className="text-gray-400 text-sm">
+                Showing {(featuredPage - 1) * featuredPostsPerPage + 1} -{" "}
+                {Math.min(featuredPage * featuredPostsPerPage, totalFeaturedPosts)} of {totalFeaturedPosts} posts
+              </p>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ICYMI Section */}
+      {icymiPosts.length > 0 && (
+        <section className="py-12 border-t border-gray-800">
+          <div className="container px-4 md:px-6">
+            <FadeIn className="mb-8">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-2 h-8 bg-gradient-to-b from-yellow-500 to-orange-500 rounded-full"></div>
+                <h2 className="text-3xl font-bold text-white tracking-wider">ICYMI</h2>
+                <div className="text-sm text-gray-400 uppercase tracking-wider">
+                  RECENT HIGHLIGHTS FOR THE MARINE SPHERE
+                </div>
+              </div>
+            </FadeIn>
+
+            <FadeInStagger className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" faster>
+              {icymiPosts.map((post, index) => (
+                <FadeIn key={post.slug}>
+                  <Link
+                    href={`/blog/${post.slug}`}
+                    className={`group block relative overflow-hidden rounded-2xl ${gradients[(index + 6) % gradients.length]} p-6 h-64 transition-all duration-300 hover:scale-105 hover:shadow-2xl`}
+                  >
+                    <div className="relative z-10 h-full flex flex-col justify-between text-white">
+                      <div>
+                        <h3 className="text-lg font-bold mb-3 line-clamp-3 group-hover:text-white/90 transition-colors">
+                          {post.title}
+                        </h3>
+                        <div
+                          className="text-sm opacity-90 line-clamp-2"
+                          dangerouslySetInnerHTML={{ __html: post.excerpt }}
+                        />
+                      </div>
+
+                      <div className="flex items-center justify-between text-xs opacity-80">
+                        <div className="flex items-center gap-3">
+                          <span className="flex items-center gap-1">
+                            <Calendar className="h-3 w-3" />
+                            {formatDate(post.date)}
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <MessageCircle className="h-3 w-3" />
+                            {Math.floor(Math.random() * 50)} COMMENTS
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Categories */}
+                      <div className="flex flex-wrap gap-1 mt-2">
+                        {post.categories.edges.slice(0, 2).map(({ node }) => (
+                          <span key={node.id} className="text-xs bg-white/20 px-2 py-1 rounded-full">
+                            {node.name}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Decorative image */}
+                    <div className="absolute top-4 right-4 w-12 h-12 opacity-20">
+                      <Image
+                        src={
+                          post.featuredImage?.node.sourceUrl ||
+                          userData?.contentPlaceholderImage?.node?.sourceUrl ||
+                          "/placeholder.svg?height=48&width=48" ||
+                          "/placeholder.svg" ||
+                          "/placeholder.svg"
+                        }
+                        alt=""
+                        width={48}
+                        height={48}
+                        className="w-full h-full object-cover rounded-lg"
+                      />
+                    </div>
+                  </Link>
+                </FadeIn>
+              ))}
+            </FadeInStagger>
+          </div>
+        </section>
+      )}
+
+      {/* No posts message */}
+      {featuredPosts.length === 0 && icymiPosts.length === 0 && !loading && !featuredLoading && (
+        <section className="py-16">
+          <div className="container px-4 md:px-6">
+            <FadeIn className="text-center">
+              <div className="bg-gray-800 rounded-2xl p-12">
+                <p className="text-xl text-gray-300 mb-6">
+                  No blog posts found. Please check your WordPress connection or add some content.
+                </p>
+                <Button
+                  asChild
+                  className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-full"
+                >
+                  <Link href="/debug">Test WordPress Connection</Link>
+                </Button>
+              </div>
+            </FadeIn>
+          </div>
+        </section>
       )}
     </div>
   )
