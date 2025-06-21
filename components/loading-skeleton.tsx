@@ -73,7 +73,7 @@ export function FullPageLoading() {
           transition={{ duration: 0.5 }}
           className="text-2xl font-bold text-white mb-2"
         >
-          Loading ShipsEngine
+          Starting ShipsEngine
         </motion.h2>
         <motion.p
           initial={{ opacity: 0 }}
