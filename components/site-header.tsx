@@ -9,9 +9,99 @@ import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
-import { Menu, Ship, Search, Twitter, Github, Rss } from "lucide-react"
+import { Menu, Ship, Search, Twitter, Github, Rss, ChevronRight } from "lucide-react"
 import { motion } from "framer-motion"
 import { getMenuItems, getSiteSettings, getUserData } from "@/lib/api"
+
+// Mobile menu item component with recursive support
+function MobileMenuItem({
+  item,
+  level,
+  onClose,
+  getMenuHref,
+}: { item: any; level: number; onClose: () => void; getMenuHref: (item: any) => string }) {
+  const [isOpen, setIsOpen] = useState(false)
+  const hasChildren = item.childItems?.nodes?.length > 0
+  const router = useRouter()
+
+  const handleClick = () => {
+    if (hasChildren) {
+      setIsOpen(!isOpen)
+    } else {
+      router.push(getMenuHref(item))
+      onClose()
+    }
+  }
+
+  return (
+    <div className="flex flex-col">
+      <button
+        className={`flex items-center justify-between text-white text-lg font-medium py-2 px-1 w-full text-left ${level > 0 ? "pl-" + (level * 4) : ""}`}
+        onClick={handleClick}
+      >
+        <span style={{ paddingLeft: `${level * 16}px` }}>{item.label}</span>
+        {hasChildren && <span className="text-purple-400 text-xl">{isOpen ? "–" : "+"}</span>}
+      </button>
+
+      {/* Submenu */}
+      {hasChildren && isOpen && (
+        <div className="flex flex-col">
+          {item.childItems.nodes.map((child) => (
+            <MobileMenuItem key={child.id} item={child} level={level + 1} onClose={onClose} getMenuHref={getMenuHref} />
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+// Multi-level dropdown component with precise hover state management
+function MultiLevelDropdown({
+  items,
+  level,
+  getMenuHref,
+}: { items: any[]; level: number; getMenuHref: (item: any) => string }) {
+  const [hoveredItem, setHoveredItem] = useState<string | null>(null)
+
+  return (
+    <div
+      className={`absolute ${
+        level === 1 ? "left-1/2 top-full -translate-x-1/2" : "left-full top-0 translate-x-0"
+      } z-50 mt-2 w-48 rounded-lg bg-white py-2 shadow-xl opacity-0 group-hover:opacity-100 group-hover:visible invisible transition-all duration-200 ease-in-out border border-gray-200`}
+      style={{ zIndex: 50 + level }}
+      onMouseLeave={() => setHoveredItem(null)}
+    >
+      {/* Dropdown arrow for first level */}
+      {level === 1 && (
+        <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-white rotate-45 border-l border-t border-gray-200 shadow-md"></div>
+      )}
+
+      {items.map((child) => (
+        <div
+          key={child.id}
+          className="relative"
+          onMouseEnter={() => setHoveredItem(child.id)}
+          onMouseLeave={() => setHoveredItem(null)}
+        >
+          <Link
+            href={getMenuHref(child)}
+            className="flex items-center justify-between px-4 py-2 text-sm text-gray-800 hover:bg-purple-100 hover:text-purple-700 transition-colors rounded"
+          >
+            <span>{child.label}</span>
+            {child.childItems?.nodes?.length > 0 && <ChevronRight className="h-4 w-4 text-gray-400" />}
+          </Link>
+
+          {/* Recursive submenu - only shows when this specific item is hovered */}
+          {child.childItems?.nodes?.length > 0 && hoveredItem === child.id && (
+            <div className="absolute left-full top-0">
+              <MultiLevelDropdown items={child.childItems.nodes} level={level + 1} getMenuHref={getMenuHref} />
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  )
+}
 
 export function SiteHeader() {
   const pathname = usePathname()
@@ -22,9 +112,14 @@ export function SiteHeader() {
   const [siteSettings, setSiteSettings] = useState(null)
   const [searchQuery, setSearchQuery] = useState("")
   const [showSearch, setShowSearch] = useState(false)
-      const [openSubmenu, setOpenSubmenu] = useState(false)
-      
+  const [openSubmenu, setOpenSubmenu] = useState(false)
 
+  const getMenuHref = (item: any) => {
+    if (!item.connectedObject) return item.uri
+    if (item.connectedObject?.isPostsPage === false) return `/wp-page${item.connectedObject.uri}`
+    if (item.connectedObject?.categoryId) return `/category/${item.connectedObject.slug}`
+    return item.uri
+  }
 
   useEffect(() => {
     const handleScroll = () => {
@@ -77,14 +172,6 @@ export function SiteHeader() {
     }
   }
 
-  function getMenuHref(item: any) {
-  if (!item.connectedObject) return item.uri
-  if (item.connectedObject?.isPostsPage === false) return `/wp-page${item.connectedObject.uri}`
-  if (item.connectedObject?.categoryId) return `/category/${item.connectedObject.slug}`
-  return item.uri
-}
-
-
   return (
     <motion.header
       initial={{ y: -100 }}
@@ -92,11 +179,10 @@ export function SiteHeader() {
       transition={{ duration: 0.3 }}
       className={`sticky top-0 z-40 w-full shadow-lg transition-all duration-300
     bg-gradient-to-r from-purple-600 via-pink-600 to-red-500
-    ${scrolled ? 'bg-white/10 backdrop-blur-md border-b border-white/30 opacity-85' : ''}`}
+    ${scrolled ? "bg-white/10 backdrop-blur-md border-b border-white/30 opacity-85" : ""}`}
     >
       <div className="container flex h-16 items-center justify-between px-4 md:px-6">
         {/* Left side - Contact info */}
-      
 
         {/* Center - Logo */}
         <div className="flex items-center gap-2">
@@ -111,15 +197,13 @@ export function SiteHeader() {
               />
             ) : (
               <div className="flex items-center gap-2">
-              <Ship className="h-8 w-8 text-white" />
-
- <div className="text-center">
-              <div className="text-2xl font-bold text-white tracking-wider">SHIPS</div>
-              <div className="text-xs text-white/80 tracking-widest">ENGINE</div>
-            </div>
+                <Ship className="h-8 w-8 text-white" />
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-white tracking-wider">SHIPS</div>
+                  <div className="text-xs text-white/80 tracking-widest">ENGINE</div>
+                </div>
               </div>
             )}
-           
           </Link>
         </div>
 
@@ -240,46 +324,19 @@ export function SiteHeader() {
               </form>
 
               {/* Mobile Navigation */}
-           <nav className="flex flex-col gap-2 mb-6">
-  {menuItems
-    .filter((item) => !item.parentId) // Only top-level
-    .map((route) => {
-      const hasChildren = route.childItems?.nodes?.length > 0
-
-      return (
-        <div key={route.id} className="flex flex-col">
-          <button
-            className="flex items-center justify-between text-white text-lg font-medium py-2 px-1 w-full text-left"
-            onClick={() => hasChildren ? setOpenSubmenu((prev) => !prev) : router.push(getMenuHref(route))}
-          >
-            {route.label}
-            {hasChildren && (
-              <span className="text-purple-400 text-xl">
-                {openSubmenu ? "–" : "+"}
-              </span>
-            )}
-          </button>
-
-          {/* Submenu */}
-          {hasChildren && openSubmenu && (
-            <div className="pl-4 mt-1 flex flex-col gap-2">
-              {route.childItems.nodes.map((child) => (
-                <Link
-                  key={child.id}
-                  href={getMenuHref(child)}
-                  className="text-gray-300 text-base hover:text-white transition-colors"
-                  onClick={() => setIsOpen(false)}
-                >
-                  {child.label}
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
-      )
-    })}
-</nav>
-
+              <nav className="flex flex-col gap-2 mb-6">
+                {menuItems
+                  .filter((item) => !item.parentId) // Only top-level
+                  .map((route) => (
+                    <MobileMenuItem
+                      key={route.id}
+                      item={route}
+                      level={0}
+                      onClose={() => setIsOpen(false)}
+                      getMenuHref={getMenuHref}
+                    />
+                  ))}
+              </nav>
 
               {/* Mobile Social Icons */}
               <div className="flex items-center gap-4 pt-4 border-t border-gray-800">
@@ -314,37 +371,23 @@ export function SiteHeader() {
       <div className="border-t border-white/20 bg-black/20 backdrop-blur-sm">
         <div className="container px-4 md:px-6">
           <nav className="hidden md:flex items-center justify-center gap-8 py-3">
-     {menuItems
-  .filter((item) => !item.parentId) // Only top-level
-  .map((route) => (
-    <div key={route.id} className="group relative">
-      <Link
-        href={getMenuHref(route)}
-        className="text-white/90 hover:text-white text-sm font-medium transition-colors uppercase tracking-wide px-2 py-2 block"
-      >
-        {route.label}
-      </Link>
+            {menuItems
+              .filter((item) => !item.parentId) // Only top-level
+              .map((route) => (
+                <div key={route.id} className="group relative">
+                  <Link
+                    href={getMenuHref(route)}
+                    className="text-white/90 hover:text-white text-sm font-medium transition-colors uppercase tracking-wide px-2 py-2 block"
+                  >
+                    {route.label}
+                  </Link>
 
-      {/* Dropdown Submenu */}
-      {route.childItems?.nodes?.length > 0 && (
-        <div className="absolute left-1/2 top-full z-50 mt-2 w-48 -translate-x-1/2 rounded-lg bg-white py-2 shadow-xl opacity-0 group-hover:opacity-100 group-hover:visible invisible transition-all duration-200 ease-in-out border border-gray-200">
-          {/* Dropdown arrow */}
-          <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-white rotate-45 border-l border-t border-gray-200 shadow-md"></div>
-          {route.childItems.nodes.map((child) => (
-            <Link
-              key={child.id}
-              href={getMenuHref(child)}
-              className="block px-4 py-2 text-sm text-gray-800 hover:bg-purple-100 hover:text-purple-700 transition-colors rounded"
-            >
-              {child.label}
-            </Link>
-          ))}
-        </div>
-      )}
-    </div>
-))}
-
-
+                  {/* Multi-level Dropdown Submenu */}
+                  {route.childItems?.nodes?.length > 0 && (
+                    <MultiLevelDropdown items={route.childItems.nodes} level={1} getMenuHref={getMenuHref} />
+                  )}
+                </div>
+              ))}
           </nav>
         </div>
       </div>

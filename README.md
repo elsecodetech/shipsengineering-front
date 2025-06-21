@@ -1,9 +1,9 @@
-# v2
+# shipsengineeringfrontmain
 
 *Automatically synced with your [v0.dev](https://v0.dev) deployments*
 
-[![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=for-the-badge&logo=vercel)](https://vercel.com/sum-news-projects/v0-v2-bo)
-[![Built with v0](https://img.shields.io/badge/Built%20with-v0.dev-black?style=for-the-badge)](https://v0.dev/chat/projects/cI6zq7ZauQU)
+[![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=for-the-badge&logo=vercel)](https://vercel.com/whyshams-projects/v0-shipsengineeringfrontmain)
+[![Built with v0](https://img.shields.io/badge/Built%20with-v0.dev-black?style=for-the-badge)](https://v0.dev/chat/projects/dvqh59mJFYO)
 
 ## Overview
 
@@ -14,13 +14,13 @@ Any changes you make to your deployed app will be automatically pushed to this r
 
 Your project is live at:
 
-**[https://vercel.com/sum-news-projects/v0-v2-bo](https://vercel.com/sum-news-projects/v0-v2-bo)**
+**[https://vercel.com/whyshams-projects/v0-shipsengineeringfrontmain](https://vercel.com/whyshams-projects/v0-shipsengineeringfrontmain)**
 
 ## Build your app
 
 Continue building your app on:
 
-**[https://v0.dev/chat/projects/cI6zq7ZauQU](https://v0.dev/chat/projects/cI6zq7ZauQU)**
+**[https://v0.dev/chat/projects/dvqh59mJFYO](https://v0.dev/chat/projects/dvqh59mJFYO)**
 
 ## How It Works
 
