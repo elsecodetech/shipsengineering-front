@@ -293,7 +293,10 @@ const CommentSystem = ({ postSlug, initialComments = [] }: CommentSystemProps) =
                   dangerouslySetInnerHTML={{ __html: comment.content }}
                 />
 
-                <div className="flex items-center gap-4 pt-2">
+                {/*
+                
+
+                     <div className="flex items-center gap-4 pt-2">
                   {!isReply && (
                     <Button
                       variant="ghost"
@@ -306,6 +309,10 @@ const CommentSystem = ({ postSlug, initialComments = [] }: CommentSystemProps) =
                     </Button>
                   )}
                 </div>
+                
+                */}
+
+           
 
                 {/* Reply Form */}
                 {replyingTo === comment.id && (
@@ -484,7 +491,9 @@ const CommentSystem = ({ postSlug, initialComments = [] }: CommentSystemProps) =
               <MessageCircle className="h-5 w-5" />
               Comments ({comments.length})
             </h3>
-            <Button
+            {/*
+
+                  <Button
               variant="ghost"
               size="sm"
               onClick={refreshComments}
@@ -494,6 +503,9 @@ const CommentSystem = ({ postSlug, initialComments = [] }: CommentSystemProps) =
               {loading ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <RefreshCw className="h-4 w-4 mr-1" />}
               Refresh
             </Button>
+            
+            */}
+      
           </div>
         </FadeIn>
 
