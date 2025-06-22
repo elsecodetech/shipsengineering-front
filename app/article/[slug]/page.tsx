@@ -8,6 +8,7 @@ import { ArrowLeft, Calendar, Clock, MessageCircle } from "lucide-react"
 import { FadeIn, FadeInStagger } from "@/components/animations/fade-in"
 import BlogAuthor from "@/components/blog-author"
 import ShareSection from "@/components/ShareSection"
+import CommentSystem from "@/components/comment-system"
 
 export async function generateStaticParams() {
   const posts = await getAllPostSlugs()
@@ -45,7 +46,10 @@ export default async function BlogPost({ params }) {
 
   const wordCount = post.content.replace(/<[^>]*>/g, "").split(/\s+/).length
   const readTime = Math.max(1, Math.ceil(wordCount / 200))
-const secureContent = post.content.replace(/http:\/\//g, 'https://');
+  const secureContent = post.content.replace(/http:\/\//g, "https://")
+
+  // Extract comments from post data
+  const comments = post.comments?.nodes || post.comments || []
 
   return (
     <div className="min-h-screen bg-gray-900">
@@ -109,7 +113,7 @@ const secureContent = post.content.replace(/http:\/\//g, 'https://');
                   </div>
                   <div className="flex items-center gap-2">
                     <MessageCircle className="h-4 w-4" />
-                    <span>{Math.floor(Math.random() * 50)} comments</span>
+                    <span>{post.commentCount || comments.length || 0} comments</span>
                   </div>
                 </div>
               </FadeIn>
@@ -132,6 +136,10 @@ const secureContent = post.content.replace(/http:\/\//g, 'https://');
                       post.featuredImage.node.sourceUrl ||
                       userData?.contentPlaceholderImage?.node?.sourceUrl ||
                       "/placeholder.svg?height=630&width=1200" ||
+                      "/placeholder.svg" ||
+                      "/placeholder.svg" ||
+                      "/placeholder.svg" ||
+                      "/placeholder.svg" ||
                       "/placeholder.svg" ||
                       "/placeholder.svg"
                     }
@@ -172,6 +180,13 @@ const secureContent = post.content.replace(/http:\/\//g, 'https://');
             <FadeIn className="mt-12">
               <ShareSection title={post.title} />
             </FadeIn>
+
+            {/* Comment Section - Only show if comments are enabled */}
+            {post.commentStatus === "open" && (
+              <FadeIn className="mt-16">
+                <CommentSystem postSlug={params.slug} initialComments={comments} />
+              </FadeIn>
+            )}
           </div>
         </div>
       </section>

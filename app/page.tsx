@@ -3,7 +3,7 @@
 import Link from "next/link"
 import Image from "next/image"
 import { formatDate } from "@/lib/utils"
-import { getFeaturedPosts, getPostsSimplePagination, getUserData } from "@/lib/api"
+import { getFeaturedPosts, getPostsSimplePagination, getAllPostsWithBatching, getUserData } from "@/lib/api"
 import { Button } from "@/components/ui/button"
 import { ChevronLeft, ChevronRight, MessageCircle, Calendar } from "lucide-react"
 import { FadeIn, FadeInStagger } from "@/components/animations/fade-in"
@@ -29,6 +29,8 @@ export default function BlogPage({ searchParams }) {
   const [featuredLoading, setFeaturedLoading] = useState(false)
   const [featuredPage, setFeaturedPage] = useState(1)
   const [totalFeaturedPosts, setTotalFeaturedPosts] = useState(0)
+  const [allPosts, setAllPosts] = useState([]) // Store all posts
+  const [useAllPosts, setUseAllPosts] = useState(false) // Toggle for all posts vs paginated
 
   const page = Number(searchParams?.page) || 1
   const featuredPostsPerPage = 6
@@ -54,28 +56,65 @@ export default function BlogPage({ searchParams }) {
     loadInitialData()
   }, [])
 
-  // Load featured posts for current page
+  // Load featured posts - try simple pagination first
   useEffect(() => {
     async function loadFeaturedPosts() {
       setFeaturedLoading(true)
       try {
-        // Fetch a large number of posts to get total count
-        const allPostsData = await getPostsSimplePagination(1, 100)
-        const totalPosts = allPostsData.total || allPostsData.posts.length
-        setTotalFeaturedPosts(totalPosts)
+        console.log("Loading featured posts...")
 
-        // Now fetch the specific page of featured posts
+        // Try simple pagination first
         const featuredData = await getPostsSimplePagination(featuredPage, featuredPostsPerPage)
-        setFeaturedPosts(featuredData.posts || [])
+        console.log("Featured data:", featuredData)
+
+        if (featuredData.posts && featuredData.posts.length > 0) {
+          setFeaturedPosts(featuredData.posts)
+          setTotalFeaturedPosts(featuredData.total)
+          console.log(`Loaded ${featuredData.posts.length} posts out of ${featuredData.total} total`)
+        } else {
+          console.log("No posts from simple pagination, trying to load all posts...")
+          // If simple pagination fails, try loading all posts
+          const allPostsData = await getAllPostsWithBatching()
+          console.log("All posts data:", allPostsData)
+
+          if (allPostsData && allPostsData.length > 0) {
+            setAllPosts(allPostsData)
+            setTotalFeaturedPosts(allPostsData.length)
+            setUseAllPosts(true)
+
+            // Set current page posts
+            const startIndex = (featuredPage - 1) * featuredPostsPerPage
+            const endIndex = startIndex + featuredPostsPerPage
+            setFeaturedPosts(allPostsData.slice(startIndex, endIndex))
+            console.log(`Using all posts: ${allPostsData.length} total, showing ${startIndex}-${endIndex}`)
+          } else {
+            console.log("No posts found from any method")
+            setFeaturedPosts([])
+            setTotalFeaturedPosts(0)
+          }
+        }
       } catch (error) {
         console.error("Failed to load featured posts:", error)
         setFeaturedPosts([])
+        setTotalFeaturedPosts(0)
       } finally {
         setFeaturedLoading(false)
       }
     }
     loadFeaturedPosts()
   }, [featuredPage])
+
+  // Handle pagination when using all posts
+  useEffect(() => {
+    if (useAllPosts && allPosts.length > 0) {
+      const startIndex = (featuredPage - 1) * featuredPostsPerPage
+      const endIndex = startIndex + featuredPostsPerPage
+      setFeaturedPosts(allPosts.slice(startIndex, endIndex))
+      console.log(
+        `Pagination: showing posts ${startIndex + 1}-${Math.min(endIndex, allPosts.length)} of ${allPosts.length}`,
+      )
+    }
+  }, [featuredPage, allPosts, useAllPosts])
 
   const totalFeaturedPages = Math.ceil(totalFeaturedPosts / featuredPostsPerPage)
 
@@ -92,11 +131,7 @@ export default function BlogPage({ searchParams }) {
   }
 
   if (loading) {
-    return (
-
-       <FullPageLoading />
-
-    )
+    return <FullPageLoading />
   }
 
   return (
@@ -108,10 +143,10 @@ export default function BlogPage({ searchParams }) {
             <div className="flex items-center justify-between mb-6">
               <div className="flex flex-col md:flex-row items-center gap-3">
                 <div className="flex items-center gap-3">
-<div className="w-2 h-8 bg-gradient-to-b from-purple-500 to-pink-500 rounded-full"></div>
-                <h1 className="text-3xl font-bold text-white tracking-wider">JUST IN</h1>
+                  <div className="w-2 h-8 bg-gradient-to-b from-purple-500 to-pink-500 rounded-full"></div>
+                  <h1 className="text-3xl font-bold text-white tracking-wider">JUST IN</h1>
                 </div>
-                
+
                 <div className="text-sm text-gray-400 uppercase tracking-wider">HOT OFF THE DOCKS</div>
               </div>
 
@@ -144,6 +179,19 @@ export default function BlogPage({ searchParams }) {
             </div>
           </FadeIn>
 
+          {/* Debug info */}
+          {process.env.NODE_ENV === "development" && (
+            <div className="mb-4 p-4 bg-gray-800 rounded text-white text-sm">
+              <p>Debug Info:</p>
+              <p>Featured Posts: {featuredPosts.length}</p>
+              <p>Total Posts: {totalFeaturedPosts}</p>
+              <p>Current Page: {featuredPage}</p>
+              <p>Total Pages: {totalFeaturedPages}</p>
+              <p>Using All Posts: {useAllPosts ? "Yes" : "No"}</p>
+              <p>Loading: {featuredLoading ? "Yes" : "No"}</p>
+            </div>
+          )}
+
           {/* Featured Posts Grid */}
           {featuredLoading ? (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 mb-16">
@@ -160,7 +208,7 @@ export default function BlogPage({ searchParams }) {
                       href={`/article/${post.slug}`}
                       className={`group block relative overflow-hidden rounded-2xl h-64 transition-all duration-300 hover:scale-105 hover:shadow-2xl`}
                       style={{
-                        backgroundImage: `url(${post.featuredImage?.node.sourceUrl || userData?.contentPlaceholderImage?.node?.sourceUrl || "/placeholder.svg?height=256&width=384"})`,
+                        backgroundImage: `url(${post.featuredImage?.node?.sourceUrl || userData?.contentPlaceholderImage?.node?.sourceUrl || "/placeholder.svg?height=256&width=384"})`,
                         backgroundSize: "cover",
                         backgroundPosition: "center",
                         backgroundRepeat: "no-repeat",
@@ -186,13 +234,12 @@ export default function BlogPage({ searchParams }) {
                               <Calendar className="h-3 w-3" />
                               {formatDate(post.date)}
                             </span>
-                        
                           </div>
                         </div>
 
                         {/* Categories */}
                         <div className="flex flex-wrap gap-1 mt-2">
-                          {post.categories.edges.slice(0, 2).map(({ node }) => (
+                          {post.categories?.edges?.slice(0, 2).map(({ node }) => (
                             <span key={node.id} className="text-xs bg-white/20 px-2 py-1 rounded-full">
                               {node.name}
                             </span>
@@ -265,7 +312,7 @@ export default function BlogPage({ searchParams }) {
 
                       {/* Categories */}
                       <div className="flex flex-wrap gap-1 mt-2">
-                        {post.categories.edges.slice(0, 2).map(({ node }) => (
+                        {post.categories?.edges?.slice(0, 2).map(({ node }) => (
                           <span key={node.id} className="text-xs bg-white/20 px-2 py-1 rounded-full">
                             {node.name}
                           </span>
@@ -277,10 +324,9 @@ export default function BlogPage({ searchParams }) {
                     <div className="absolute top-4 right-4 w-12 h-12 opacity-20">
                       <Image
                         src={
-                          post.featuredImage?.node.sourceUrl ||
+                          post.featuredImage?.node?.sourceUrl ||
                           userData?.contentPlaceholderImage?.node?.sourceUrl ||
                           "/placeholder.svg?height=48&width=48" ||
-                          "/placeholder.svg" ||
                           "/placeholder.svg"
                         }
                         alt=""
