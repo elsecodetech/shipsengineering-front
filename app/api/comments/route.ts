@@ -251,22 +251,43 @@ export async function POST(request: NextRequest) {
       input: commentInput,
     })
 
-    const newComment = commentData.createComment.comment
+    const newComment = commentData?.createComment?.comment
 
-    console.log("New comment created:", newComment)
+    // If the comment is not immediately available (pending moderation), return a minimal object
+    if (!newComment) {
+      console.warn("No comment returned from GraphQL (likely pending moderation):", JSON.stringify(commentData, null, 2))
+      return NextResponse.json({
+        success: true,
+        comment: {
+          id: null,
+          content,
+          date: new Date().toISOString(),
+          status: "HOLD",
+          approved: false,
+          author: {
+            name: author,
+            email: email,
+            avatar: "",
+          },
+          parentId: parentId || null,
+          replies: [],
+        },
+        message: "Your comment has been submitted and is awaiting moderation.",
+      })
+    }
 
     return NextResponse.json({
       success: true,
       comment: {
-        id: newComment.databaseId.toString(),
+        id: newComment.databaseId?.toString() || newComment.id || "",
         content: newComment.content,
         date: newComment.date || newComment.dateGmt,
         status: newComment.status,
         approved: newComment.approved,
         author: {
-          name: newComment.author.node.name,
-          email: newComment.author.node.email,
-          avatar: newComment.author.node.avatar?.url,
+          name: newComment.author?.node?.name || "",
+          email: newComment.author?.node?.email || "",
+          avatar: newComment.author?.node?.avatar?.url || "",
         },
         parentId: newComment.parent?.node?.databaseId?.toString() || null,
         replies: [],

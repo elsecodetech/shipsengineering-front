@@ -98,11 +98,7 @@ const CommentSystem = ({ postSlug, initialComments = [] }: CommentSystemProps) =
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null)
 
-  // Update comments when initialComments prop changes
-  useEffect(() => {
-    const transformedComments = transformWordPressComments(initialComments)
-    setComments(transformedComments)
-  }, [initialComments])
+  // Removed effect that resets comments from initialComments to prevent comments disappearing on input
 
   const refreshComments = async () => {
     try {
@@ -178,6 +174,8 @@ const CommentSystem = ({ postSlug, initialComments = [] }: CommentSystemProps) =
         setComments((prev) => [newCommentData, ...prev])
         setSubmitSuccess("Your comment has been posted successfully!")
       } else {
+        // Prepend the pending comment to the existing list, but keep the old approved comments
+        setComments((prev) => [newCommentData, ...prev])
         setSubmitSuccess("Your comment has been submitted and is awaiting moderation.")
       }
 
@@ -489,7 +487,7 @@ const CommentSystem = ({ postSlug, initialComments = [] }: CommentSystemProps) =
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-xl font-semibold text-white flex items-center gap-2">
               <MessageCircle className="h-5 w-5" />
-              Comments ({comments.length})
+              Comments ({comments.filter((c) => c.approved).length})
             </h3>
             {/*
 
@@ -509,7 +507,7 @@ const CommentSystem = ({ postSlug, initialComments = [] }: CommentSystemProps) =
           </div>
         </FadeIn>
 
-        {comments.length === 0 ? (
+        {comments.filter((c) => c.approved).length === 0 ? (
           <FadeIn>
             <Card className="bg-gray-800/50 border-gray-700">
               <CardContent className="p-8 text-center">
@@ -520,7 +518,7 @@ const CommentSystem = ({ postSlug, initialComments = [] }: CommentSystemProps) =
           </FadeIn>
         ) : (
           <FadeInStagger className="space-y-6">
-            {comments.map((comment) => (
+            {comments.filter((c) => c.approved).map((comment) => (
               <CommentItem key={comment.id} comment={comment} />
             ))}
           </FadeInStagger>
